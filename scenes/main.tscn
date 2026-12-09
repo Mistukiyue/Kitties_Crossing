@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/crosswalk.gd" id="2_crosswalk"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/obstacles/car.tscn" id="5_car"]
 [ext_resource type="Script" path="res://scripts/world/obstacle_spawner.gd" id="6_spawner"]
 [ext_resource type="Script" path="res://scripts/world/game_camera.gd" id="7_camera"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/chestnut.tscn" id="8_chestnut"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_distance"]
 font_size = 56
@@ -56,6 +57,7 @@ script = ExtResource("2_crosswalk")
 [node name="ObstacleSpawner" type="Node2D" parent="."]
 script = ExtResource("6_spawner")
 car_scene = ExtResource("5_car")
+chestnut_scene = ExtResource("8_chestnut")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(540, 1400)

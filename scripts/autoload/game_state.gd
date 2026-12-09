@@ -15,6 +15,7 @@ var dead := false
 
 var debug_pattern := "single"
 var debug_car_speed := 440.0
+var debug_nut_speed := 520.0
 var debug_interval := 1.2
 
 var _dead_at_msec := 0

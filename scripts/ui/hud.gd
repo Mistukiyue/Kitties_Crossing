@@ -23,10 +23,11 @@ func _process(delta: float) -> void:
 		return
 	_debug_timer = 0.25
 
-	debug_label.text = "FPS %d | world %.0f | car %.0f | gap %.2fs | %s" % [
+	debug_label.text = "FPS %d | world %.0f | car %.0f | nut %.0f | gap %.2fs | %s" % [
 		Engine.get_frames_per_second(),
 		GameState.scroll_speed,
 		GameState.debug_car_speed,
+		GameState.debug_nut_speed,
 		GameState.debug_interval,
 		GameState.debug_pattern,
 	]
