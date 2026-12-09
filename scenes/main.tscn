@@ -1,9 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/crosswalk.gd" id="2_crosswalk"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/car.tscn" id="5_car"]
+[ext_resource type="Script" path="res://scripts/world/obstacle_spawner.gd" id="6_spawner"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_distance"]
 font_size = 56
@@ -23,6 +25,10 @@ color = Color(0.352941, 0.662745, 0.901961, 1)
 
 [node name="Crosswalk" type="Node2D" parent="World"]
 script = ExtResource("2_crosswalk")
+
+[node name="ObstacleSpawner" type="Node2D" parent="."]
+script = ExtResource("6_spawner")
+car_scene = ExtResource("5_car")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(540, 1400)

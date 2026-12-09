@@ -2,7 +2,10 @@
   "version": 1,
   "game": {
     "name": "喵喵过街",
-    "design_resolution": [1080, 1920]
+    "design_resolution": [
+      1080,
+      1920
+    ]
   },
   "speed": {
     "base": 240.0,
@@ -43,7 +46,10 @@
       "unlock_m": 0,
       "weight": 45,
       "speed": 400.0,
-      "size": [160, 110],
+      "size": [
+        120,
+        170
+      ],
       "telegraph": 0.55
     },
     {
@@ -52,7 +58,10 @@
       "unlock_m": 100,
       "weight": 30,
       "speed": 300.0,
-      "size": [90, 90],
+      "size": [
+        90,
+        90
+      ],
       "telegraph": 0.5
     },
     {
@@ -61,7 +70,10 @@
       "unlock_m": 250,
       "weight": 20,
       "speed": 0.0,
-      "size": [110, 90],
+      "size": [
+        110,
+        90
+      ],
       "telegraph": 0.6
     }
   ]
