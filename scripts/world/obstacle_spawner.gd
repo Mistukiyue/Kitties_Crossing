@@ -22,6 +22,7 @@ var _interval := 1.2
 var _car_speed := 440.0
 var _nut_speed := 520.0
 var _wave_index := 0
+var _chestnut_intro_done := false
 var _rng := RandomNumberGenerator.new()
 var _car_size := Vector2(120, 170)
 var _nut_size := Vector2(90, 90)
@@ -122,6 +123,11 @@ func _pick_pattern() -> Dictionary:
 		var side := -1.0 if _rng.randi_range(0, 1) == 0 else 1.0
 		return {"name": "single", "events": [[side, 0.0, 0]], "cooldown": 1.3, "spread": 180.0}
 
+	# 首次跨过 30 米，强制来一只栗子，保证玩家能见到第二种障碍
+	if not _chestnut_intro_done and d >= 30.0:
+		_chestnut_intro_done = true
+		return {"name": "chestnut", "events": [[_rand_lane(), 0.0, 1]], "cooldown": 1.4, "spread": 180.0}
+
 	var patterns: Array = []
 
 	patterns.append({"name": "single", "events": [[_rand_lane(), 0.0, 0]], "cooldown": 1.2, "spread": 180.0})
@@ -132,7 +138,7 @@ func _pick_pattern() -> Dictionary:
 		patterns.append({"name": "side_l", "events": [[-1.0, 0.0, 0], [0.0, 0.0, 0]], "cooldown": 1.6, "spread": 180.0})
 		patterns.append({"name": "side_r", "events": [[1.0, 0.0, 0], [0.0, 0.0, 0]], "cooldown": 1.6, "spread": 180.0})
 
-	if d >= 80.0:
+	if d >= 30.0:
 		patterns.append({"name": "chestnut", "events": [[_rand_lane(), 0.0, 1]], "cooldown": 1.0, "spread": 180.0})
 
 	if d >= 120.0:
@@ -212,6 +218,7 @@ func _on_restarted() -> void:
 	_pending.clear()
 	_wave_timer = 1.0
 	_wave_index = 0
+	_chestnut_intro_done = false
 	_pattern_name = "single"
 	GameState.debug_pattern = "single"
 	GameState.debug_car_speed = 440.0

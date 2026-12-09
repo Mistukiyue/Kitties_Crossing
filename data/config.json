@@ -55,7 +55,7 @@
     {
       "id": "chestnut",
       "name": "滚栗子",
-      "unlock_m": 80,
+      "unlock_m": 30,
       "weight": 30,
       "speed": 520.0,
       "size": [
