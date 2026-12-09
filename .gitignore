@@ -16,3 +16,9 @@ export/
 
 # 崩溃与日志
 *.log
+
+# AI 工具配置
+.claude/
+
+# 即梦临时出图（整理后再入库）
+data/jimeng-*.png
