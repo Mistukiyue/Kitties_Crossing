@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/world/crosswalk.gd" id="2_crosswalk"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_debug"]
 font_size = 30
@@ -20,10 +21,13 @@ color = Color(0.352941, 0.662745, 0.901961, 1)
 [node name="Crosswalk" type="Node2D" parent="World"]
 script = ExtResource("2_crosswalk")
 
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(540, 1400)
+
 [node name="DebugLabel" type="Label" parent="."]
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 640.0
 offset_bottom = 80.0
-text = "P1-01 · 斑马线"
+text = "P1-03 · 小猫左右移动"
 label_settings = SubResource("LabelSettings_debug")

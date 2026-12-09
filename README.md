@@ -6,8 +6,8 @@
 
 ## 当前状态
 
-- 阶段：**P0 项目初始化**
-- 下一步：**P1 灰盒**（移动、碰撞、重开）
+- 阶段：**P1 灰盒**（P1-01/03/04 已完成）
+- 下一步：**P1-05 自动前进与距离**
 - 引擎：Godot 4.7.2（GL Compatibility）
 
 ## 技术栈
@@ -28,11 +28,17 @@
 ├── data/
 │   └── config.json        # 玩法数值配置表
 ├── scenes/
-│   └── main.tscn          # 主场景（P0 占位）
+│   ├── main.tscn          # 主场景
+│   └── player.tscn        # 小猫（含碰撞盒）
 ├── scripts/
 │   ├── main.gd            # 主场景脚本
-│   └── autoload/
-│       └── config.gd      # 全局配置加载器
+│   ├── autoload/
+│   │   ├── config.gd      # 全局配置加载器
+│   │   └── input_router.gd # 输入抽象（鼠标/触摸/键盘）
+│   ├── player/
+│   │   └── player.gd      # 小猫移动（占位绘制）
+│   └── world/
+│       └── crosswalk.gd   # 斑马线滚动
 ├── docs/
 │   ├── 一线-游戏策划案.md
 │   ├── 一线-项目执行清单.md
