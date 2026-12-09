@@ -1,83 +1,138 @@
 extends Node2D
-## P1-06 障碍生成器：对象池 + 定时生成（先只做发条小汽车）。
-## 设计修正：玩家只能左右移动，横向驶来的车会把猫逼到边界形成必死；
-## 因此障碍统一从前方（上方）进入并向下移动，左右位置做偏移。
+## P1-06 障碍生成；P2-04 波次导演；P2-06 难度曲线。
+## 障碍统一从前方（上方）进入，靠"模式 + 距离"制造非均匀压力。
 
-const POOL_SIZE := 6
+const POOL_SIZE := 12
 const SPAWN_Y := -140.0
 const BAND_LEFT := 230.0
 const BAND_RIGHT := 850.0
 const SPAWN_MARGIN := 90.0
+const CENTER_X := 540.0
 
 @export var car_scene: PackedScene
-@export var spawn_interval := 1.4
 
 var _pool: Array = []
-var _timer := 0.8
-var _spawn_left := true
+var _pending: Array = []
+var _wave_timer := 1.0
+var _pattern_name := "single"
+var _interval := 1.2
+var _car_speed := 420.0
+var _wave_index := 0
+var _rng := RandomNumberGenerator.new()
+var _car_size := Vector2(120, 170)
 
 
 func _ready() -> void:
+	_rng.randomize()
+	_car_size = _read_car_size()
+
 	for i in POOL_SIZE:
 		var car = car_scene.instantiate()
 		add_child(car)
 		car.deactivate()
 		_pool.append(car)
+
 	GameState.restarted.connect(_on_restarted)
-
-
-func _on_restarted() -> void:
-	for car in _pool:
-		car.deactivate()
-	_timer = 0.8
-	_spawn_left = true
 
 
 func _process(delta: float) -> void:
 	if not GameState.running:
 		return
 
-	_timer -= delta
-	if _timer > 0.0:
-		return
+	_update_difficulty()
+	_tick_pending(delta)
 
-	_timer += spawn_interval
-	_spawn()
+	_wave_timer -= delta
+	if _wave_timer <= 0.0:
+		_run_wave()
 
 
-func _spawn() -> void:
+func _update_difficulty() -> void:
+	var difficulty := clampf(GameState.distance_m / 1200.0, 0.0, 1.0)
+	_car_speed = lerpf(440.0, 660.0, difficulty)
+	GameState.debug_car_speed = _car_speed
+	GameState.debug_interval = _interval
+
+
+func _tick_pending(delta: float) -> void:
+	for i in range(_pending.size() - 1, -1, -1):
+		var event: Dictionary = _pending[i]
+		event["t"] -= delta
+		if event["t"] <= 0.0:
+			_spawn_car(event["x"], event["speed"], event["drift"])
+			_pending.remove_at(i)
+
+
+func _run_wave() -> void:
+	var pattern := _pick_pattern()
+	_pattern_name = pattern["name"]
+	GameState.debug_pattern = _pattern_name
+
+	for event in pattern["events"]:
+		var lane: float = event[0]
+		var delay: float = event[1]
+		_pending.append({
+			"t": delay,
+			"x": _lane_x(lane, pattern["spread"]),
+			"speed": _car_speed * _rng.randf_range(0.94, 1.06),
+			"drift": _rng.randf_range(-12.0, 12.0),
+		})
+
+	_wave_index += 1
+	var difficulty := clampf(GameState.distance_m / 1200.0, 0.0, 1.0)
+	var cooldown: float = pattern["cooldown"] * lerpf(1.0, 0.6, difficulty)
+	if _wave_index % 7 == 0:
+		cooldown += 1.0
+	_interval = cooldown * _rng.randf_range(0.9, 1.1)
+	_wave_timer = _interval
+
+
+func _pick_pattern() -> Dictionary:
+	var d := GameState.distance_m
+	var patterns: Array = []
+
+	patterns.append({"name": "single", "events": [[_rand_lane(), 0.0]], "cooldown": 1.2, "spread": 180.0})
+	patterns.append({"name": "center", "events": [[0.0, 0.0]], "cooldown": 1.3, "spread": 180.0})
+
+	if d >= 20.0:
+		patterns.append({"name": "gate", "events": [[-1.0, 0.0], [1.0, 0.0]], "cooldown": 1.7, "spread": 190.0})
+		patterns.append({"name": "side_l", "events": [[-1.0, 0.0], [0.0, 0.0]], "cooldown": 1.6, "spread": 180.0})
+		patterns.append({"name": "side_r", "events": [[1.0, 0.0], [0.0, 0.0]], "cooldown": 1.6, "spread": 180.0})
+
+	if d >= 120.0:
+		patterns.append({"name": "stagger_lr", "events": [[-1.0, 0.0], [1.0, 0.5]], "cooldown": 1.5, "spread": 180.0})
+		patterns.append({"name": "stagger_cl", "events": [[0.0, 0.0], [-1.0, 0.5]], "cooldown": 1.5, "spread": 180.0})
+		patterns.append({"name": "stagger_cr", "events": [[0.0, 0.0], [1.0, 0.5]], "cooldown": 1.5, "spread": 180.0})
+
+	if d >= 350.0:
+		patterns.append({"name": "sweep", "events": [[-1.0, 0.0], [0.0, 0.45], [1.0, 0.9]], "cooldown": 2.0, "spread": 180.0})
+
+	return patterns[_rng.randi_range(0, patterns.size() - 1)]
+
+
+func _rand_lane() -> float:
+	return float(_rng.randi_range(-1, 1))
+
+
+func _lane_x(lane: float, spread: float) -> float:
+	var x := CENTER_X + lane * spread + _rng.randf_range(-12.0, 12.0)
+	return clampf(x, BAND_LEFT + SPAWN_MARGIN, BAND_RIGHT - SPAWN_MARGIN)
+
+
+func _spawn_car(x: float, speed: float, drift: float) -> void:
 	var car = _get_free()
 	if car == null:
 		return
-
-	car.activate(_pick_x(), SPAWN_Y, _car_speed(), 0.0, _car_size())
-
-
-func _pick_x() -> float:
-	var x: float
-	if _spawn_left:
-		x = randf_range(BAND_LEFT + SPAWN_MARGIN, BAND_LEFT + 250.0)
-	else:
-		x = randf_range(BAND_RIGHT - 250.0, BAND_RIGHT - SPAWN_MARGIN)
-	_spawn_left = not _spawn_left
-	return x
+	car.activate(x, SPAWN_Y, speed, drift, _car_size)
 
 
-func _car_entry() -> Dictionary:
+func _read_car_size() -> Vector2:
 	var obstacles: Array = Config.get_value("obstacles", [])
 	for entry in obstacles:
 		if entry is Dictionary and entry.get("id", "") == "windup_car":
-			return entry
-	return {}
-
-
-func _car_speed() -> float:
-	return float(_car_entry().get("speed", 400.0))
-
-
-func _car_size() -> Vector2:
-	var size: Array = _car_entry().get("size", [120, 170])
-	return Vector2(float(size[0]), float(size[1]))
+			var size: Array = entry.get("size", [120, 170])
+			return Vector2(float(size[0]), float(size[1]))
+	return Vector2(120, 170)
 
 
 func _get_free():
@@ -85,3 +140,15 @@ func _get_free():
 		if not car.active:
 			return car
 	return null
+
+
+func _on_restarted() -> void:
+	for car in _pool:
+		car.deactivate()
+	_pending.clear()
+	_wave_timer = 1.0
+	_wave_index = 0
+	_pattern_name = "single"
+	GameState.debug_pattern = "single"
+	GameState.debug_car_speed = 440.0
+	GameState.debug_interval = 1.2

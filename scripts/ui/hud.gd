@@ -1,8 +1,11 @@
 extends CanvasLayer
-## P1-05 距离 HUD；P1-07 死亡面板与重开输入。
+## P1-05 距离 HUD；P1-07 死亡面板；P1-09 调试信息。
 
 @onready var distance_label: Label = $Distance
 @onready var death_panel: Control = $DeathPanel
+@onready var debug_label: Label = $Debug
+
+var _debug_timer := 0.0
 
 
 func _ready() -> void:
@@ -11,6 +14,21 @@ func _ready() -> void:
 	GameState.restarted.connect(_on_restarted)
 	_on_distance_changed(GameState.distance_m)
 	death_panel.visible = false
+
+
+func _process(delta: float) -> void:
+	_debug_timer -= delta
+	if _debug_timer > 0.0:
+		return
+	_debug_timer = 0.25
+
+	debug_label.text = "FPS %d | world %.0f | car %.0f | gap %.2fs | %s" % [
+		Engine.get_frames_per_second(),
+		GameState.scroll_speed,
+		GameState.debug_car_speed,
+		GameState.debug_interval,
+		GameState.debug_pattern,
+	]
 
 
 func _on_distance_changed(meters: float) -> void:
