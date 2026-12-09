@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+*.translation
+
+# 构建产物
+builds/
+export/
+
+# 本地工具（Godot 二进制等，不入库）
+.tools/
+
+# 系统与 IDE
+.DS_Store
+.vscode/
+.idea/
+
+# 崩溃与日志
+*.log
