@@ -18,8 +18,6 @@ const DASH_COLOR := Color(1.0, 1.0, 1.0, 0.28)
 const DASH_X_LEFT := 100.0
 const DASH_X_RIGHT := 966.0
 
-@export var scroll_speed: float = 240.0
-
 var _stripe_offset := 0.0
 var _dash_offset := 0.0
 var _stripes: Array[ColorRect] = []
@@ -33,11 +31,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_stripe_offset = fmod(_stripe_offset + scroll_speed * delta, STRIPE_STEP)
+	var speed := GameState.scroll_speed
+	_stripe_offset = fmod(_stripe_offset + speed * delta, STRIPE_STEP)
 	for i in _stripes.size():
 		_stripes[i].position.y = i * STRIPE_STEP - STRIPE_STEP + _stripe_offset
 
-	_dash_offset = fmod(_dash_offset + scroll_speed * delta, DASH_STEP)
+	_dash_offset = fmod(_dash_offset + speed * delta, DASH_STEP)
 	for i in _dashes.size():
 		_dashes[i].position.y = _dash_base_y[i] + _dash_offset
 

@@ -6,8 +6,8 @@
 
 ## 当前状态
 
-- 阶段：**P1 灰盒**（P1-01/03/04 已完成）
-- 下一步：**P1-05 自动前进与距离**
+- 阶段：**P1 灰盒**（P1-01/02/03/04/05 已完成）
+- 下一步：**P1-06 障碍生成**
 - 引擎：Godot 4.7.2（GL Compatibility）
 
 ## 技术栈
@@ -34,9 +34,12 @@
 │   ├── main.gd            # 主场景脚本
 │   ├── autoload/
 │   │   ├── config.gd      # 全局配置加载器
-│   │   └── input_router.gd # 输入抽象（鼠标/触摸/键盘）
+│   │   ├── input_router.gd # 输入抽象（鼠标/触摸/键盘）
+│   │   └── game_state.gd  # 滚动速度与距离
 │   ├── player/
 │   │   └── player.gd      # 小猫移动（占位绘制）
+│   ├── ui/
+│   │   └── hud.gd         # 距离 HUD
 │   └── world/
 │       └── crosswalk.gd   # 斑马线滚动
 ├── docs/
