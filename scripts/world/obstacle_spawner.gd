@@ -23,6 +23,14 @@ func _ready() -> void:
 		add_child(car)
 		car.deactivate()
 		_pool.append(car)
+	GameState.restarted.connect(_on_restarted)
+
+
+func _on_restarted() -> void:
+	for car in _pool:
+		car.deactivate()
+	_timer = 0.8
+	_spawn_left = true
 
 
 func _process(delta: float) -> void:

@@ -17,10 +17,13 @@ var drift := 0.0
 var display_size := Vector2(WIDTH, HEIGHT)
 var active := false
 
+@onready var hitbox: Area2D = $Hitbox
+
 
 func _ready() -> void:
 	set_process(false)
 	visible = false
+	hitbox.monitoring = false
 
 
 func activate(start_x: float, start_y: float, p_speed: float, p_drift: float, p_size: Vector2) -> void:
@@ -32,16 +35,21 @@ func activate(start_x: float, start_y: float, p_speed: float, p_drift: float, p_
 	active = true
 	visible = true
 	set_process(true)
+	hitbox.monitoring = true
 
 
 func deactivate() -> void:
 	active = false
 	visible = false
 	set_process(false)
+	hitbox.monitoring = false
 	recycled.emit()
 
 
 func _process(delta: float) -> void:
+	if not GameState.running:
+		return
+
 	position.x += drift * delta
 	position.y += speed * delta
 
