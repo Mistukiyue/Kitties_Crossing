@@ -68,14 +68,23 @@ func _run_wave() -> void:
 	_pattern_name = pattern["name"]
 	GameState.debug_pattern = _pattern_name
 
+	# 同一模式内共用速度与横向漂移，保证队形不被随机速度打散
+	var pattern_speed := _car_speed * _rng.randf_range(0.97, 1.03)
+	if GameState.distance_m < 20.0:
+		pattern_speed *= 0.9
+
+	var pattern_drift := 0.0
+	if pattern["name"] == "single" or pattern["name"] == "center":
+		pattern_drift = _rng.randf_range(-10.0, 10.0)
+
 	for event in pattern["events"]:
 		var lane: float = event[0]
 		var delay: float = event[1]
 		_pending.append({
 			"t": delay,
 			"x": _lane_x(lane, pattern["spread"]),
-			"speed": _car_speed * _rng.randf_range(0.94, 1.06),
-			"drift": _rng.randf_range(-12.0, 12.0),
+			"speed": pattern_speed,
+			"drift": pattern_drift,
 		})
 
 	_wave_index += 1
@@ -89,6 +98,12 @@ func _run_wave() -> void:
 
 func _pick_pattern() -> Dictionary:
 	var d := GameState.distance_m
+
+	# 开局前三波只从左右两侧来，先让玩家看懂"车会从前面来"
+	if d < 12.0 and _wave_index < 3:
+		var side := -1.0 if _rng.randi_range(0, 1) == 0 else 1.0
+		return {"name": "single", "events": [[side, 0.0]], "cooldown": 1.3, "spread": 180.0}
+
 	var patterns: Array = []
 
 	patterns.append({"name": "single", "events": [[_rand_lane(), 0.0]], "cooldown": 1.2, "spread": 180.0})

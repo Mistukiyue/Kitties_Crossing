@@ -124,3 +124,10 @@ offset_right = 1032.0
 offset_bottom = 1888.0
 text = "FPS 60"
 label_settings = SubResource("LabelSettings_debug")
+
+[node name="Flash" type="ColorRect" parent="HUD"]
+modulate = Color(1, 1, 1, 0)
+offset_right = 1080.0
+offset_bottom = 1920.0
+color = Color(1, 1, 1, 0.55)
+mouse_filter = 2

@@ -4,6 +4,7 @@ extends CanvasLayer
 @onready var distance_label: Label = $Distance
 @onready var death_panel: Control = $DeathPanel
 @onready var debug_label: Label = $Debug
+@onready var flash: ColorRect = $Flash
 
 var _debug_timer := 0.0
 
@@ -36,11 +37,20 @@ func _on_distance_changed(meters: float) -> void:
 
 
 func _on_died() -> void:
-	death_panel.visible = true
+	# 白闪 + 定格，让玩家看清撞到的是什么，再弹结算面板
+	flash.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_property(flash, "modulate:a", 0.0, 0.25)
+
+	death_panel.visible = false
+	await get_tree().create_timer(0.4).timeout
+	if GameState.dead:
+		death_panel.visible = true
 
 
 func _on_restarted() -> void:
 	death_panel.visible = false
+	flash.modulate.a = 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
