@@ -17,6 +17,7 @@ const NOSE_COLOR := Color("#FF8FA3")
 
 var dead := false
 var _start_position := Vector2.ZERO
+var _invuln_until_msec := 0
 
 
 func _ready() -> void:
@@ -38,6 +39,8 @@ func _process(delta: float) -> void:
 func _on_area_entered(_area: Area2D) -> void:
 	if dead:
 		return
+	if Time.get_ticks_msec() < _invuln_until_msec:
+		return
 	die()
 
 
@@ -54,6 +57,7 @@ func _on_restarted() -> void:
 	position = _start_position
 	rotation = 0.0
 	modulate = Color.WHITE
+	_invuln_until_msec = Time.get_ticks_msec() + 800
 	queue_redraw()
 
 

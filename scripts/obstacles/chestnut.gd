@@ -26,6 +26,7 @@ func _ready() -> void:
 	set_process(false)
 	visible = false
 	hitbox.monitoring = false
+	hitbox.monitorable = false
 
 
 func activate(start_x: float, start_y: float, p_speed: float, p_sway_amp: float, p_sway_freq: float, p_size: Vector2) -> void:
@@ -43,6 +44,7 @@ func activate(start_x: float, start_y: float, p_speed: float, p_sway_amp: float,
 	visible = true
 	set_process(true)
 	hitbox.monitoring = true
+	hitbox.monitorable = true
 
 
 func deactivate() -> void:
@@ -50,6 +52,8 @@ func deactivate() -> void:
 	visible = false
 	set_process(false)
 	hitbox.monitoring = false
+	hitbox.monitorable = false
+	position = Vector2(-10000.0, -10000.0)
 	recycled.emit()
 
 
